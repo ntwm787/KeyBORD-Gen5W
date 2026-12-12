@@ -12,9 +12,16 @@ require_android() {
  IDENTITY=$(id 2>&1) || fail 'Cannot determine execution identity.'
  case "$IDENTITY" in uid=0\(*|'uid=0 '*) ;; *) fail 'Root required.' ;; esac
  [ "$(getprop sys.boot_completed)" = 1 ] || fail 'Wait for Android to finish starting.'
+ # Gen5W family: S5W_M in ro.build.product, or the N.REGION.0000.V... form that
+ # many US/CA/KR units report (Settings still shows S5W_M) on a wp_daudioplus build.
  case "$(getprop ro.build.product)" in
   *S5W_M*|*s5w_m*) ;;
-  *) fail 'Requires an Android Gen5W (S5W_M) head unit; no vehicle-model restriction.' ;;
+  *.0000.V*)
+   case "$(getprop ro.build.fingerprint)" in
+    *wp_daudioplus*) ;;
+    *) fail 'Requires an Android Gen5W head unit (S5W_M, or .0000. product on a wp_daudioplus build); no vehicle-model restriction.' ;;
+   esac ;;
+  *) fail 'Requires an Android Gen5W head unit (S5W_M, or .0000. product on a wp_daudioplus build); no vehicle-model restriction.' ;;
  esac
  [ "$(getprop ro.build.version.sdk)" = 19 ] || fail 'This build targets Android API 19 Gen5W.'
 }

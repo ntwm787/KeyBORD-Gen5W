@@ -1,13 +1,13 @@
 {
   "result": "PASS",
-  "package_version": "2.0.2",
+  "package_version": "2.0.3",
   "checks": [
     "keyboard.activate: upstream descriptor validator passes; same ID, higher version, unrestricted models, exact source payload",
     "keyboard.hackers: upstream descriptor validator passes; same ID, higher version, unrestricted models, exact source payload",
     "keyboard.restore: upstream descriptor validator passes; same ID, higher version, unrestricted models, exact source payload",
     "exactly three USB wrappers; each holds one intact matching Store package",
     "Hacker Keyboard APK unchanged; all existing licenses and notices retained",
-    "software glob accepts different model, region, year and firmware revision strings"
+    "software glob accepts different model, region, year and firmware revision strings, including the .0000. product form; S5W_L and ccNC not matched"
   ],
   "limit": "Local package inspection; lifecycle simulation is recorded separately."
 }

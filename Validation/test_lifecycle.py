@@ -1,15 +1,18 @@
 from pathlib import Path
-import subprocess,tempfile,json,importlib.util,hashlib,os
+import subprocess,tempfile,json,importlib.util,hashlib,os,shutil
 root=Path(__file__).resolve().parents[1]
 work=root/'Validation'
 bash='C:/Program Files/Git/usr/bin/bash.exe'
-def unix(p):return '/'+p.drive[0].lower()+p.as_posix()[2:]
+# Outside Windows Git Bash, use bash from PATH with plain POSIX paths.
+if not os.path.exists(bash):bash=shutil.which('bash') or 'bash'
+def unix(p):return '/'+p.drive[0].lower()+p.as_posix()[2:] if p.drive else p.as_posix()
 H='org.pocketworkstation.pckeyboard/.LatinIME'
 O='com.android.inputmethod.diopen/.DioInputMethodService'
 X='example.other/.IME'
 mock=r"""
 id() { echo 'uid=0(root) gid=0(root)'; }
-getprop() { case "$1" in sys.boot_completed) echo 1 ;; ro.build.version.sdk) echo 19 ;; ro.build.product) echo "$MOCK_PRODUCT" ;; esac; }
+getprop() { case "$1" in sys.boot_completed) echo 1 ;; ro.build.version.sdk) echo 19 ;; ro.build.product) echo "$MOCK_PRODUCT" ;; ro.build.fingerprint) echo "$MOCK_FINGERPRINT" ;; esac; }
+pm() { :; }
 settings() {
  _mock_file="$MOCK_ROOT/$3"
  case "$1" in
@@ -38,7 +41,7 @@ def setup(default=O):
  vals={'default_input_method':default,'enabled_input_methods':O,'selected_input_method_subtype':'7','available':O+'\n'+H+'\n'+X}
  for k,v in vals.items():(p/k).write_text(v+'\n',newline='\n')
  return p,{k:v for k,v in vals.items() if k!='available'}
-def run(p,pid,hook,failset='',product='NEEV23.USA.S5W_M.V015.012.260507',legacy=False):
+def run(p,pid,hook,failset='',product='NEEV23.USA.S5W_M.V015.012.260507',legacy=False,fingerprint=''):
  # Use exact production hook and common code with filesystem targets redirected.
  def source(name):
   if legacy:
@@ -48,7 +51,7 @@ def run(p,pid,hook,failset='',product='NEEV23.USA.S5W_M.V015.012.260507',legacy=
  body=source(hook).replace('. ./scripts/common.sh',common+'\n'+mock)
  body=body.replace('export PATH=/sbin:/vendor/bin:/system/sbin:/system/bin:/system/xbin','export PATH=/usr/bin:/bin')
  body=body.replace('/data/nemesis/backup/',unix(p)+'/backup/')
- f=p/'runner.sh';f.write_text('MOCK_PRODUCT="'+product+'"\nMOCK_ROOT="'+unix(p)+'"\nMOCK_FAIL_SET="'+failset+'"\n'+body,newline='\n')
+ f=p/'runner.sh';f.write_text('MOCK_PRODUCT="'+product+'"\nMOCK_FINGERPRINT="'+fingerprint+'"\nMOCK_ROOT="'+unix(p)+'"\nMOCK_FAIL_SET="'+failset+'"\n'+body,newline='\n')
  r=subprocess.run([bash,unix(f)],capture_output=True,text=True,cwd=p)
  return r
 
@@ -89,10 +92,24 @@ checks.append('APK removal pre-hook selects factory keyboard first')
 # Cross-model software-family gates; no hard-coded year, region or firmware revision.
 for product in ['NEEV23.USA.S5W_M.V015.012.260507', 'TEST.EUR.S5W_M.V001.001.230101', 'OTHER.KOR.S5W_M.V999.999.991231']:
  p,before=setup();ok(run(p,'keyboard.activate','post.sh',product=product))
-for product in ['TEST.USA.S5W_L.V001', 'TEST.USA.ccNC.V001', '']:
- p,before=setup();r=run(p,'keyboard.activate','post.sh',product=product)
+# Many US/CA/KR units report N.REGION.0000.V... in ro.build.product (Settings shows S5W_M);
+# those are accepted only on a wp_daudioplus build fingerprint. Elantra N, Ioniq 6 and
+# Ioniq 5 fingerprints were reported; EV6 and Sonata use a generic one here.
+DP='hyundai/wp_daudioplus_hyundai_us/wp_daudioplus_hyundai_us:4.4.2/KVT49L/eng.vmadmin.20251120.153856:user/dev-keys'
+for product,fp in [('CN7N23.USA.0000.V014.011.251120',DP),
+                   ('CEEV.USA.0000.V016.010.260903','ecohmc/wp_daudioplus_ecohmcse_us/wp_daudioplus_ecohmcse_us:4.4.2/KVT49L/eng:user/dev-keys'),
+                   ('NEEV.CAN.0000.V016.010.260903','hyundai/wp_daudioplus_neev23_us/wp_daudioplus_neev23_us:4.4.2/KVT49L/eng:user/dev-keys'),
+                   ('CVEV.USA.0000.V015.011.260206',DP),('DN822.USA.0000.V016.010.260903',DP)]:
+ p,before=setup()
+ for pid in ('keyboard.hackers','keyboard.activate','keyboard.restore'):ok(run(p,pid,'pre.sh',product=product,fingerprint=fp))
+ ok(run(p,'keyboard.activate','post.sh',product=product,fingerprint=fp));assert state(p)['default_input_method']==H
+for product,fp in [('TEST.USA.S5W_L.V001',DP),('TEST.USA.ccNC.V001',DP),('',DP),('',''),
+                   ('CN7N23.USA.0000.V014.011.251120','hyundai/other_board/other_board:4.4.2/KVT49L/eng:user/release-keys'),
+                   ('CN7N23.USA.0000.V014.011.251120','')]:
+ p,before=setup();r=run(p,'keyboard.activate','post.sh',product=product,fingerprint=fp)
  assert r.returncode!=0;assert state(p)==before;assert not (p/'backup').exists()
 checks.append('Gen5W family accepts different model/region/revision identifiers; S5W_L, ccNC and missing identity rejected before changes')
+checks.append('.0000. product form accepted only with a wp_daudioplus fingerprint (Elantra N, Ioniq 5/6, EV6, Sonata strings); other fingerprints rejected before changes')
 # Exact old 2.01 hooks -> manager APK removal -> new keyboard verification ->
 # exact old KeyBridge uninstall/cleanup -> new KeyBridge install and uninstall.
 p,before=setup();ok(run(p,'keyboard.activate','post.sh',legacy=True))
