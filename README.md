@@ -1,6 +1,6 @@
 # KeyBORD
 
-Three keyboard packages for Android Gen5W across vehicle makes and models, updated for NEMESIS descriptor 1.1 and the Package Store. Package release 2.0.2. NEMESIS is required separately and is not bundled.
+Three keyboard packages for Android Gen5W across vehicle makes and models, updated for NEMESIS descriptor 1.1 and the Package Store. Package release 2.0.3. NEMESIS is required separately and is not bundled.
 
 ## What Hacker's Keyboard does
 
@@ -28,9 +28,9 @@ The Store directory holds the three corresponding installable packages, not addi
 
 Legacy v1 keyboard installation, KeyBridge activation and factory restore were reported working on a 2023 Hyundai IONIQ 5 SEL, Gen5W Android 4.4/API 19, in SmartTube. Hacker's Keyboard remains version 1.41.1 and its APK is byte-identical to that release.
 
-Compatibility metadata uses `os=*S5W_M*` and `models=any`, covering the Gen5W software family across vehicle makes and models without a fixed firmware revision, date, region or model year. NEMESIS supports these wildcard patterns. Its `os` value matches the software identifier, not Android's `4.4` version string. No particular firmware release is required.
+Compatibility metadata uses `os=*S5W_M*,*.0000.V*` and `models=any`, covering the Gen5W software family across vehicle makes and models without a fixed firmware revision, date, region or model year. Many US, Canadian and Korean units report `ro.build.product` as `MODEL.REGION.0000.Vxxx...` (for example `CN7N23.USA.0000.V014.011.251120`) while Settings still shows `S5W_M`; the second glob covers that form. NEMESIS supports these wildcard patterns. Its `os` value matches the software identifier, not Android's `4.4` version string. No particular firmware release is required.
 
-The runtime checks require the Gen5W `S5W_M` software-family marker in `ro.build.product`, Android API 19, root, Android fully started and the needed keyboard IMEs. The family check has no vehicle-model, model-year, region, firmware-revision, build-date or binary-hash restriction. ccNC and S5W_L are outside scope.
+The runtime checks require the Gen5W software family: either the `S5W_M` marker in `ro.build.product`, or the `.0000.V` product form together with a `wp_daudioplus` build in `ro.build.fingerprint`. They also require Android API 19, root, Android fully started and the needed keyboard IMEs. The family check has no vehicle-model, model-year, region, firmware-revision, build-date or binary-hash restriction. ccNC and S5W_L are outside scope.
 
 ## Install from USB
 
@@ -69,9 +69,9 @@ KeyBridge and Restore save the prior default IME, enabled IME list and selected 
 
 For an exact controlled round trip, uninstall in reverse order: **Hyundai Keyboard Restore -> KeyBridge -> Hacker's Keyboard**. Restore removal may temporarily reactivate Hacker's Keyboard; KeyBridge removal then returns to the original IME. NEMESIS prevents removing the Hacker's Keyboard package while KeyBridge depends on it. Before removing a currently active Hacker's Keyboard APK, its uninstall hook selects and verifies the factory IME.
 
-### Update an existing 2.01 installation
+### Update an existing 2.01 or 2.02 installation
 
-Install the new ZIPs and confirm **Update** in NEMESIS; no manual uninstall is required. Package IDs remain `keyboard.hackers`, `keyboard.activate` and `keyboard.restore`, and version `2.0.2` is higher than `2.0.1`. KeyBridge still accepts `keyboard.hackers >= 2.0.1`, so the existing dependency remains satisfied during the upgrade.
+Install the new ZIPs and confirm **Update** in NEMESIS; no manual uninstall is required. Package IDs remain `keyboard.hackers`, `keyboard.activate` and `keyboard.restore`, and version `2.0.3` is higher than `2.0.2` and `2.0.1`. KeyBridge still accepts `keyboard.hackers >= 2.0.1`, so the existing dependency remains satisfied during the upgrade.
 
 1. Update Hacker's Keyboard first. NEMESIS removes/replaces its old APK, so the factory keyboard may temporarily become active and APK preferences may reset.
 2. Update KeyBridge next. Its installation selects Hacker's Keyboard again. Verify typing in SmartTube.
@@ -96,7 +96,7 @@ When migrating from v1, first use the existing Restore tool and verify the facto
 
 ## Source code
 
-Browse [Source/](Source/) for the editable package descriptors and shell scripts, or download [KeyBORD 2.02 Source.zip](KeyBORD%202.02%20Source.zip). Hacker's Keyboard source is maintained separately upstream, as linked in the licensing section. Run `python build.py` to rebuild the Store packages and existing USB wrappers from Source/.
+Browse [Source/](Source/) for the editable package descriptors and shell scripts, or download [KeyBORD 2.03 Source.zip](KeyBORD%202.03%20Source.zip). Hacker's Keyboard source is maintained separately upstream, as linked in the licensing section. Run `python build.py` to rebuild the Store packages and existing USB wrappers from Source/.
 
 ## Store submission
 

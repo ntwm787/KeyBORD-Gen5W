@@ -4,8 +4,8 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import hashlib
 
 root = Path(__file__).resolve().parent
-VERSION = '2.0.2'
-SOURCE_NAME = 'KeyBORD 2.02 Source.zip'
+VERSION = '2.0.3'
+SOURCE_NAME = 'KeyBORD 2.03 Source.zip'
 labels = {'keyboard.hackers': 'Hacker Keyboard', 'keyboard.activate': 'KeyBridge',
           'keyboard.restore': 'Hyundai Keyboard Restore'}
 
@@ -32,7 +32,7 @@ for pid, label in labels.items():
               'Android Gen5W across vehicle makes/models; no firmware-revision/year/region lock.\n'
               'Extract this outer ZIP to USB root. Keep the inner ZIP intact in packages/.\n'
               'Install with NEMESIS 1.16+ while parked, after Android has fully started.\n'
-              'Existing 2.01 installation: confirm Update; keyboard first, KeyBridge second.\n'
+              'Existing 2.01/2.02 installation: confirm Update; keyboard first, KeyBridge second.\n'
               'Restore install/update selects the factory keyboard.\n'
               'The inner Store ZIP is the portal upload. See the repository README.\n'
               'NEMESIS is required separately and is not bundled.\n')

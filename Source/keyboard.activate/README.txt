@@ -1,8 +1,9 @@
-KeyBORD keyboard.activate, package release 2.0.2
+KeyBORD keyboard.activate, package release 2.0.3
 
 Prepared for NEMESIS 1.16+ / descriptor 1.1. Reported legacy working setup: 2023 IONIQ 5 SEL Gen5W,
 Android 4.4/API 19, SmartTube. Gen5W across vehicle makes/models; no year, region or firmware revision lock.
-The runtime requires S5W_M software, Android API 19 and the required keyboard IMEs.
+The runtime requires Gen5W software (S5W_M, or a .0000. product on a wp_daudioplus
+build), Android API 19 and the required keyboard IMEs.
 Install and uninstall while parked. Full instructions and source:
 https://github.com/ntwm787/KeyBORD-Gen5W
 
